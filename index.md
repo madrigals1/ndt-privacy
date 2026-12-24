@@ -1,6 +1,6 @@
 # Privacy Policy — NDT (NoDownTime)
 
-**Effective Date:** December 21, 2026  
+**Effective Date:** December 24, 2026  
 **App Name:** NDT (NoDownTime)  
 **Package ID:** `com.nodowntime.app`
 
@@ -28,7 +28,8 @@ All app data stays strictly on your Android device in private app storage:
 
 - **Service Configurations:** Names, endpoint URLs, HTTP methods, request bodies, schedules, retry rules, tags, validation rules, and alert preferences you enter.
 - **Authentication Credentials:** Basic Auth credentials, JWT login endpoints/credentials/tokens, and custom HTTP headers you configure for your endpoints. These are encrypted locally using **Google Tink AES-256-GCM** backed by the Android Keystore.
-- **Check Logs & Response Snippets:** Health-check timestamps, HTTP status codes, latencies, error messages, and optional response body excerpts (capped at 16 KB) are stored locally in an on-device SQLite (Room) database and automatically pruned according to your chosen retention period (7, 14, 30, or 90 days).
+- **Check Logs, Response Snippets & TLS Expiry:** Health-check timestamps, HTTP status codes, latencies, error messages, passive SSL/TLS certificate expiry timestamps (read from the HTTPS handshake), and optional response body excerpts (capped at 16 KB) are stored locally in an on-device SQLite (Room) database and automatically pruned according to your chosen retention period (7, 14, 30, or 90 days).
+- **App Preferences:** Display and layout preferences (such as theme mode, log retention window, and Home Screen Widget settings) are stored locally in Android `SharedPreferences`.
 - **Cloud Backup Disabled:** Android Auto Backup (`android:allowBackup="false"`) is disabled so your secrets and service URLs are never automatically uploaded to cloud backups.
 
 ---
@@ -37,7 +38,7 @@ All app data stays strictly on your Android device in private app storage:
 
 NDT only initiates network connections in two situations:
 
-1. **User-Configured Health Checks:** Periodic and manual HTTP/HTTPS requests sent directly from your device to the exact endpoint URLs (and optional JWT login URLs) that you configure. Any data sent to those endpoints is governed by the privacy policy of the servers you choose to monitor.
+1. **User-Configured Health Checks:** Periodic and manual HTTP/HTTPS requests sent directly from your device to the exact endpoint URLs (and optional JWT login URLs) that you configure. Any data sent to those endpoints is governed by the privacy policy of the servers you choose to monitor. HTML response previews are rendered strictly offline inside a sandboxed, JavaScript-disabled WebView with all network requests blocked.
 2. **External Links Opened by You:** If you tap the optional Ko-fi link in Settings, Android opens `https://ko-fi.com/madrigals1` in your external web browser. Ko-fi is governed by its own privacy policy.
 
 ---
@@ -50,7 +51,7 @@ NDT requests only the permissions required for reliable on-device health monitor
 |---|---|
 | `INTERNET` | Perform HTTP/HTTPS health checks against your configured endpoints. |
 | `ACCESS_NETWORK_STATE` | Detect offline state and avoid unnecessary checks/wake-ups when disconnected. |
-| `POST_NOTIFICATIONS` | Show service outage alerts, loud alarm notifications, and recovery notifications. |
+| `POST_NOTIFICATIONS` | Show service outage alerts, loud alarm notifications, recovery notifications, and SSL/TLS certificate expiry warnings. |
 | `SCHEDULE_EXACT_ALARM` | Optional user-granted permission for precise 1–15 minute check intervals during Android Doze mode. |
 | `RECEIVE_BOOT_COMPLETED` | Automatically resume your active monitoring schedule after a device reboot. |
 | `WAKE_LOCK` | Keep scheduled background check work alive briefly while an HTTP probe completes. |
